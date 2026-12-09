@@ -29,7 +29,7 @@ sent to the JDownloader key service.
 | `latest` | The newest release.                                                            |
 | `3`      | The newest 3.x release: updates that stay within version 3.                    |
 | `3.3`    | The newest 3.3.x release: bug fixes only.                                      |
-| `3.3.2`  | Exactly this release. It never changes.                                        |
+| `3.3.3`  | Exactly this release. It never changes.                                        |
 | `edge`   | The newest state of the `master` branch. It is not a release and may be rough. |
 
 ## Quick start
