@@ -11,7 +11,7 @@
         <Features>$(Features);runtime-async=on</Features>
 
         <!-- Identity -->
-        <Version>3.3.2</Version>
+        <Version>3.3.3</Version>
         <Authors>MCmoderSD</Authors>
         <Product>AniLink-Downloader</Product>
 
