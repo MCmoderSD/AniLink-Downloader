@@ -38,7 +38,7 @@ public sealed class PartDownloader(IHttpClientFactory httpClients, ILogger<PartD
         using var request = new HttpRequestMessage(HttpMethod.Get, link.DownloadUrl);
         if (existing > 0) request.Headers.Range = new RangeHeaderValue(existing, null);
 
-        using var response = await httpClients.CreateClient(DebridLinkClient.FileClient)
+        using var response = await httpClients.CreateClient(DebridLinkService.FileClient)
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 
         if (response.StatusCode is HttpStatusCode.RequestedRangeNotSatisfiable)

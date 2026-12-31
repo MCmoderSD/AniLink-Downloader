@@ -5,7 +5,7 @@ using AniLink.Api.Helpers;
 
 namespace AniLink.Api.Services;
 
-public sealed class LinkResolver(DebridLinkClient client, LinkPace pace, ILogger<LinkResolver> logger) : BackgroundService
+public sealed class LinkResolver(DebridLinkService client, LinkPace pace, ILogger<LinkResolver> logger) : BackgroundService
 {
     private const int MaxAttempts = 3;
 
