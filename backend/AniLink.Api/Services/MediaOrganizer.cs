@@ -13,13 +13,18 @@ public sealed class MediaOrganizer(ILogger<MediaOrganizer> logger)
 
     private static readonly string[] ImageExtensions = [".jpg", ".jpeg", ".png", ".webp"];
 
+    private static readonly string[] SampleFolders = ["sample", "samples"];
+
     public IReadOnlyList<string> Organize(Workspace workspace, MediaItem item)
     {
         var output = workspace.OutputDirectory(item);
 
-        var files = Directory.Exists(output)
+        var unpacked = Directory.Exists(output)
             ? Directory.EnumerateFiles(output, "*", Workspace.FilesWithoutLinks).ToList()
             : [];
+
+        var bySample = unpacked.ToLookup(file => IsSample(Path.GetRelativePath(output, file)));
+        var files = bySample[false].ToList();
 
         var videos = files.Where(file => VideoExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase)).ToList();
 
@@ -52,11 +57,19 @@ public sealed class MediaOrganizer(ILogger<MediaOrganizer> logger)
 
         foreach (var (from, to) in moves) File.Move(from, to);
 
-        DeleteIgnored(files, Path.GetFileNameWithoutExtension(video));
+        var videoName = Path.GetFileNameWithoutExtension(video);
+        Delete(files.Where(file => IsIgnored(file, videoName)).Concat(bySample[true]));
 
         logger.LogInformation("Organized {Item} into {Files}", item.LogLabel, string.Join(", ", moves.Select(move => Path.GetFileName(move.To))));
 
         return [.. moves.Select(move => Path.GetFileName(move.To))];
+    }
+
+    private static bool IsSample(string relativePath)
+    {
+        var folders = Path.GetDirectoryName(relativePath)?.Split(Path.DirectorySeparatorChar) ?? [];
+
+        return folders.Any(folder => SampleFolders.Contains(folder, StringComparer.OrdinalIgnoreCase));
     }
 
     private static bool IsIgnored(string file, string videoName)
@@ -69,9 +82,9 @@ public sealed class MediaOrganizer(ILogger<MediaOrganizer> logger)
                && string.Equals(Path.GetFileNameWithoutExtension(file), videoName, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void DeleteIgnored(IEnumerable<string> files, string videoName)
+    private static void Delete(IEnumerable<string> files)
     {
-        foreach (var file in files.Where(file => IsIgnored(file, videoName)))
+        foreach (var file in files)
         {
             try
             {
