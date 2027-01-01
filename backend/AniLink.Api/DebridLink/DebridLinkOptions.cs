@@ -22,7 +22,7 @@ public sealed class DebridLinkOptions
 
         return new DebridLinkOptions
         {
-            ApiKey = apiKey.Trim(),
+            ApiKey = apiKey,
             RequestDelayMs = delay
         };
     }

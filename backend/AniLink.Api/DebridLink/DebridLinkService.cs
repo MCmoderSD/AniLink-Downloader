@@ -8,12 +8,14 @@ public sealed class DebridLinkService(DebridLinkClient client, DebridLinkOptions
 {
     public const string FileClient = "DebridLinkFiles";
 
-    private readonly SemaphoreSlim _turn = new(1, 1);
     private long _nextRequestAt;
 
     public async Task<DownloaderLink> AddAsync(string url, CancellationToken cancellationToken)
     {
-        await WaitForTurnAsync(cancellationToken);
+        var wait = _nextRequestAt - Environment.TickCount64;
+        if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
+
+        _nextRequestAt = Environment.TickCount64 + options.RequestDelayMs;
 
         var links = await client.Downloader.AddAsync(url, cancellationToken: cancellationToken);
 
@@ -30,22 +32,5 @@ public sealed class DebridLinkService(DebridLinkClient client, DebridLinkOptions
         logger.LogInformation("Debrid-Link resolved {Name} ({Size} bytes) from {Host}", LogSafe.OneLine(link.Name), link.Size, link.Host);
 
         return link;
-    }
-
-    private async Task WaitForTurnAsync(CancellationToken cancellationToken)
-    {
-        await _turn.WaitAsync(cancellationToken);
-
-        try
-        {
-            var wait = _nextRequestAt - Environment.TickCount64;
-            if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
-
-            _nextRequestAt = Environment.TickCount64 + options.RequestDelayMs;
-        }
-        finally
-        {
-            _turn.Release();
-        }
     }
 }

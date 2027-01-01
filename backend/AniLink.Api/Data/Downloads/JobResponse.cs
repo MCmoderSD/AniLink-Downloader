@@ -1,4 +1,3 @@
-using DebridLinkSharp.Models.Downloader;
 using JetBrains.Annotations;
 
 namespace AniLink.Api.Data.Downloads;
@@ -29,8 +28,7 @@ public sealed record PartResponse(
     long BytesDone,
     long BytesTotal,
     int Attempts,
-    string? Error,
-    string? Host
+    string? Error
 ) {
     public static PartResponse From(ArchivePart part)
     {
@@ -41,8 +39,7 @@ public sealed record PartResponse(
             part.BytesDone,
             part.BytesTotal,
             part.Attempts,
-            part.Error,
-            part.Debrid is { Host: not Hoster.Unknown } link ? link.Host.ToString().ToLowerInvariant() : null);
+            part.Error);
     }
 }
 
