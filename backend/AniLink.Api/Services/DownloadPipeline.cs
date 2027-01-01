@@ -3,7 +3,6 @@ using System.Diagnostics;
 using AniLink.Api.Archives;
 using AniLink.Api.Data.Downloads;
 using AniLink.Api.Exceptions.Archives;
-using AniLink.Api.Exceptions.DebridLink;
 using AniLink.Api.Exceptions.Downloads;
 using AniLink.Api.Helpers;
 using AniLink.Api.Repositories;
@@ -267,9 +266,9 @@ public sealed class DownloadPipeline(
             {
                 await resolutions[index];
             }
-            catch (DebridLinkException exception)
+            catch (Exception exception) when (exception is not OperationCanceledException)
             {
-                throw new DebridLinkException(exception.Code, $"{pending[index].Link.FileName}: {exception.Message}", exception.Retryable, exception);
+                throw new IOException($"{pending[index].Link.FileName}: {exception.Message}", exception);
             }
 
             jobs.SaveProgress(job);

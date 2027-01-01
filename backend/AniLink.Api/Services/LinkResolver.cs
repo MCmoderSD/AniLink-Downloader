@@ -1,7 +1,8 @@
+using System.Net;
 using AniLink.Api.Data.Downloads;
 using AniLink.Api.DebridLink;
-using AniLink.Api.Exceptions.DebridLink;
 using AniLink.Api.Helpers;
+using DebridLinkSharp;
 
 namespace AniLink.Api.Services;
 
@@ -108,9 +109,9 @@ public sealed class LinkResolver(DebridLinkService client, LinkPace pace, ILogge
 
                 return false;
             }
-            catch (DebridLinkException exception) when (exception.Retryable && attempt < MaxAttempts)
+            catch (Exception exception) when (IsRetryable(exception) && attempt < MaxAttempts)
             {
-                logger.LogWarning("Debrid-Link failed for {Url} ({Code}), attempt {Attempt} of {Max}", LogSafe.OneLine(part.Link.Url), exception.Code, attempt, MaxAttempts);
+                logger.LogWarning("Debrid-Link failed for {Url}, attempt {Attempt} of {Max}: {Message}", LogSafe.OneLine(part.Link.Url), attempt, MaxAttempts, LogSafe.OneLine(exception.Message));
 
                 try
                 {
@@ -134,5 +135,18 @@ public sealed class LinkResolver(DebridLinkService client, LinkPace pace, ILogge
                 return true;
             }
         }
+    }
+
+    private static bool IsRetryable(Exception exception)
+    {
+        return exception switch
+        {
+            IOException => true,
+            FileNotAvailableException or MaintenanceHostException or InternalErrorException or FreeServerOverloadException or NotDebridException => true,
+            DebridLinkServiceException { Error: DebridLinkServiceError.InvalidResponse } answer => answer.StatusCode >= HttpStatusCode.InternalServerError,
+            DebridLinkServiceException => true,
+            DebridLinkApiException answer => answer.ErrorCode.StartsWith("http5", StringComparison.Ordinal),
+            _ => false
+        };
     }
 }

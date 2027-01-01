@@ -1,8 +1,6 @@
-using AniLink.Api.Data.Downloads;
 using AniLink.Api.Helpers;
 using DebridLinkSharp;
 using DebridLinkSharp.Models.Downloader;
-using DebridLinkException = AniLink.Api.Exceptions.DebridLink.DebridLinkException;
 
 namespace AniLink.Api.DebridLink;
 
@@ -13,36 +11,25 @@ public sealed class DebridLinkService(DebridLinkClient client, DebridLinkOptions
     private readonly SemaphoreSlim _turn = new(1, 1);
     private long _nextRequestAt;
 
-    public async Task<DebridLinkFile> AddAsync(string url, CancellationToken cancellationToken)
+    public async Task<DownloaderLink> AddAsync(string url, CancellationToken cancellationToken)
     {
         await WaitForTurnAsync(cancellationToken);
 
-        IReadOnlyList<DownloaderLink> links;
+        var links = await client.Downloader.AddAsync(url, cancellationToken: cancellationToken);
 
-        try
-        {
-            links = await client.Downloader.AddAsync(url, cancellationToken: cancellationToken);
-        }
-        catch (DebridLinkApiException exception)
-        {
-            throw DebridLinkFailures.For(exception.ErrorCode);
-        }
-        catch (DebridLinkServiceException exception)
-        {
-            var (code, retryable) = exception.Error switch
-            {
-                DebridLinkServiceError.Unreachable => ("network", true),
-                DebridLinkServiceError.Timeout => ("timeout", true),
-                _ => ("badResponse", (int?)exception.StatusCode >= 500)
-            };
+        if (links.Count > 1) throw new InvalidOperationException("This link is a folder with several files. Paste the links of the single files instead.");
+        if (links.Count == 0) throw new InvalidOperationException("Debrid-Link answered without a file.");
 
-            throw new DebridLinkException(code, LogSafe.OneLine(exception.Message), retryable, exception);
-        }
+        var link = links[0];
 
-        var file = SingleFile(links);
-        logger.LogInformation("Debrid-Link resolved {Name} ({Size} bytes) from {Host}", LogSafe.OneLine(file.Name), file.Size, LogSafe.OneLine(file.Host));
+        // An IOException is tried again
+        if (link.Expired) throw new IOException("Debrid-Link marked the link as expired right away.");
+        if (link.IsProcessing) throw new IOException("Debrid-Link is still preparing the file.");
+        if (string.IsNullOrWhiteSpace(link.DownloadUrl)) throw new InvalidOperationException("Debrid-Link answered without a download URL.");
 
-        return file;
+        logger.LogInformation("Debrid-Link resolved {Name} ({Size} bytes) from {Host}", LogSafe.OneLine(link.Name), link.Size, link.Host);
+
+        return link;
     }
 
     private async Task WaitForTurnAsync(CancellationToken cancellationToken)
@@ -60,21 +47,5 @@ public sealed class DebridLinkService(DebridLinkClient client, DebridLinkOptions
         {
             _turn.Release();
         }
-    }
-
-    private static DebridLinkFile SingleFile(IReadOnlyList<DownloaderLink> links)
-    {
-        if (links.Count > 1) throw new DebridLinkException("multipleLinks", "This link is a folder with several files. Paste the links of the single files instead.", false);
-        if (links.Count == 0) throw new DebridLinkException("badResponse", "Debrid-Link answered without a file.", false);
-
-        var link = links[0];
-
-        if (link.Expired) throw new DebridLinkException("expired", "Debrid-Link marked the link as expired right away.", true);
-        if (link.IsProcessing) throw new DebridLinkException("processing", "Debrid-Link is still preparing the file.", true);
-        if (string.IsNullOrWhiteSpace(link.DownloadUrl)) throw new DebridLinkException("badResponse", "Debrid-Link answered without a download URL.", false);
-
-        var host = link.Host is Hoster.Unknown ? null : link.Host.ToString().ToLowerInvariant();
-
-        return new DebridLinkFile(link.Name ?? "", link.DownloadUrl, host, link.Size);
     }
 }
