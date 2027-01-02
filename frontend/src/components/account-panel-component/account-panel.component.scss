@@ -1,0 +1,128 @@
+// The panel scrolls inside the host, where its scroll bar finds the right place while the host stands still
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.account {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+}
+
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// The plan stands under the name, so that the buttons keep their place however long it is
+.account-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.account-title {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+}
+
+.account-head-actions {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.account-body {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+
+.account-error {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-danger-container);
+  color: var(--app-danger);
+}
+
+.account-hosters {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 0.5rem;
+  }
+}
+
+.account-hoster {
+  margin: 0;
+  font: var(--mat-sys-title-small);
+}
+
+.account-details-toggle,
+.account-remove {
+  justify-self: start;
+}
+
+.account-details {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.account-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+  }
+}
+
+.account-remove {
+  color: var(--app-danger);
+}
+
+@media (pointer: coarse) {
+  .account-head-actions button {
+    --mat-icon-button-state-layer-size: 2.75rem;
+
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .account {
+    padding: 1rem;
+  }
+}
+
+// Beside the downloads there is room for all of it. Everywhere else it is folded, so the downloads stay in sight.
+@media (min-width: 103rem) {
+  .account-head .account-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 102.99rem) {
+  .account-body:not(.account-body-open) {
+    display: none;
+  }
+}

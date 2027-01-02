@@ -1,5 +1,6 @@
 using AniLink.Api.Helpers;
 using DebridLinkSharp;
+using DebridLinkSharp.Models.Account;
 using DebridLinkSharp.Models.Downloader;
 
 namespace AniLink.Api.DebridLink;
@@ -8,16 +9,13 @@ public sealed class DebridLinkService(DebridLinkClient client, PublicAddress pub
 {
     public const string FileClient = "DebridLinkFiles";
 
+    private readonly SemaphoreSlim _turn = new(1, 1);
     private long _nextRequestAt;
 
     public async Task<DownloaderLink> AddAsync(string url, CancellationToken cancellationToken)
     {
         var ip = await publicAddress.GetAsync(cancellationToken);
-
-        var wait = _nextRequestAt - Environment.TickCount64;
-        if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
-
-        _nextRequestAt = Environment.TickCount64 + options.RequestDelayMs;
+        await WaitForTurnAsync(cancellationToken);
 
         var links = await client.Downloader.AddAsync(url, ip: ip, cancellationToken: cancellationToken);
 
@@ -34,5 +32,61 @@ public sealed class DebridLinkService(DebridLinkClient client, PublicAddress pub
         logger.LogInformation("Debrid-Link resolved {Name} ({Size} bytes) from {Host}", LogSafe.OneLine(link.Name), link.Size, link.Host);
 
         return link;
+    }
+
+    public async Task<AccountInfo> GetAccountAsync(CancellationToken cancellationToken)
+    {
+        await WaitForTurnAsync(cancellationToken);
+
+        return await client.Account.GetInfoAsync(cancellationToken);
+    }
+
+    public async Task<DownloaderLimits> GetLimitsAsync(CancellationToken cancellationToken)
+    {
+        await WaitForTurnAsync(cancellationToken);
+
+        return await client.Downloader.GetLimitsAsync(all: true, cancellationToken);
+    }
+
+    // The library lists and removes in several requests, so the turn is held until all of them are done
+    public async Task<int> RemoveAllLinksAsync(CancellationToken cancellationToken)
+    {
+        await _turn.WaitAsync(cancellationToken);
+
+        try
+        {
+            await PauseAsync(cancellationToken);
+
+            var removed = await client.Downloader.RemoveAllAsync(cancellationToken);
+            logger.LogInformation("Removed {Count} links from the Debrid-Link account", removed.Count);
+
+            return removed.Count;
+        }
+        finally
+        {
+            _nextRequestAt = Environment.TickCount64 + options.RequestDelayMs;
+            _turn.Release();
+        }
+    }
+
+    private async Task WaitForTurnAsync(CancellationToken cancellationToken)
+    {
+        await _turn.WaitAsync(cancellationToken);
+
+        try
+        {
+            await PauseAsync(cancellationToken);
+            _nextRequestAt = Environment.TickCount64 + options.RequestDelayMs;
+        }
+        finally
+        {
+            _turn.Release();
+        }
+    }
+
+    private async Task PauseAsync(CancellationToken cancellationToken)
+    {
+        var wait = _nextRequestAt - Environment.TickCount64;
+        if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
     }
 }
