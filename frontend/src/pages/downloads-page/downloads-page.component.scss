@@ -5,22 +5,6 @@
   min-height: 1rem;
 }
 
-.downloads-account {
-  margin-block-end: 1.25rem;
-}
-
-// The column of the page is 64rem wide, so from here on the panel fits right of it without narrowing the downloads
-@media (min-width: 103rem) {
-  .downloads-account {
-    position: fixed;
-    inset-block-start: calc(var(--app-navbar-block) + 2rem);
-    inset-inline-start: calc(50% + var(--app-content-max) / 2);
-    width: 18rem;
-    max-height: calc(100dvh - var(--app-navbar-block) - 4rem);
-    margin: 0;
-  }
-}
-
 // The navbar has the same button, and on a phone it is always in sight there; here it would only push the first
 // download down by a screen of its own.
 @media (max-width: 40rem) {

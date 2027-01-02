@@ -2,7 +2,6 @@ import { Component, computed, inject, Signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { AccountPanelComponent } from '../../components/account-panel-component/account-panel.component';
 import { JobCardComponent } from '../../components/job-card-component/job-card.component';
 import { Job } from '../../data/download';
 import { DownloadSyncService } from '../../services/download-sync.service';
@@ -11,7 +10,7 @@ import { DownloadSyncService } from '../../services/download-sync.service';
   selector: 'app-downloads-page',
   templateUrl: './downloads-page.component.html',
   styleUrls: ['./downloads-page.component.scss'],
-  imports: [MatButtonModule, MatIconModule, RouterLink, AccountPanelComponent, JobCardComponent]
+  imports: [MatButtonModule, MatIconModule, RouterLink, JobCardComponent]
 })
 export class DownloadsPageComponent {
 
