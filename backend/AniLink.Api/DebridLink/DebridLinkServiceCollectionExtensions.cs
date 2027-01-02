@@ -18,8 +18,7 @@ public static class DebridLinkServiceCollectionExtensions
 
         services.AddHttpClient(DebridLinkService.AddressClient, client =>
         {
-            // Short, because every link waits for it while ipify hangs
-            client.Timeout = TimeSpan.FromSeconds(2);
+            client.Timeout = TimeSpan.FromSeconds(1);
             client.MaxResponseContentBufferSize = 64;
         });
 
