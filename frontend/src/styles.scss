@@ -80,8 +80,17 @@ body {
   overflow-wrap: anywhere;
 }
 
-// The icon font is self-hosted through its npm package, which ships the face but not the ligature class
-// that Google's stylesheet defines, so it is written out here.
+// The icon font comes from its npm package, but not through the package's stylesheet: its unicode-range leaves out
+// the space, so the browser would take the baseline from the fallback font and every icon would sit too high.
+@font-face {
+  font-family: 'Material Icons';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/material-icons/files/material-icons-icons-400-normal.woff2') format('woff2');
+}
+
+// The ligature class that Google's stylesheet defines and the package does not ship.
 //noinspection CssUnusedSymbol
 .material-icons {
   font-family: 'Material Icons', sans-serif;
