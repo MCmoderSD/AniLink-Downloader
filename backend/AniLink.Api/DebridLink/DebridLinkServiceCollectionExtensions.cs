@@ -16,13 +16,13 @@ public static class DebridLinkServiceCollectionExtensions
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5)
             });
 
-        services.AddHttpClient(PublicAddress.Client, client =>
+        services.AddHttpClient(DebridLinkService.AddressClient, client =>
         {
-            client.Timeout = TimeSpan.FromSeconds(5);
+            // Short, because every link waits for it while ipify hangs
+            client.Timeout = TimeSpan.FromSeconds(2);
             client.MaxResponseContentBufferSize = 64;
         });
 
-        services.AddSingleton<PublicAddress>();
         services.AddSingleton<LinkPace>();
         services.AddSingleton<DebridLinkService>();
 

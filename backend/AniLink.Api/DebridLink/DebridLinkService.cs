@@ -1,18 +1,21 @@
+using System.Net;
+using System.Net.Sockets;
 using AniLink.Api.Helpers;
 using DebridLinkSharp;
 using DebridLinkSharp.Models.Downloader;
 
 namespace AniLink.Api.DebridLink;
 
-public sealed class DebridLinkService(DebridLinkClient client, PublicAddress publicAddress, DebridLinkOptions options, ILogger<DebridLinkService> logger)
+public sealed class DebridLinkService(DebridLinkClient client, IHttpClientFactory httpClients, DebridLinkOptions options, ILogger<DebridLinkService> logger)
 {
     public const string FileClient = "DebridLinkFiles";
+    public const string AddressClient = "PublicAddress";
 
     private long _nextRequestAt;
 
     public async Task<DownloaderLink> AddAsync(string url, CancellationToken cancellationToken)
     {
-        var ip = await publicAddress.GetAsync(cancellationToken);
+        var ip = await GetPublicAddressAsync(cancellationToken);
 
         var wait = _nextRequestAt - Environment.TickCount64;
         if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
@@ -34,5 +37,23 @@ public sealed class DebridLinkService(DebridLinkClient client, PublicAddress pub
         logger.LogInformation("Debrid-Link resolved {Name} ({Size} bytes) from {Host}", LogSafe.OneLine(link.Name), link.Size, link.Host);
 
         return link;
+    }
+
+    // The public IPv4 of this server goes with a new link, so that Debrid-Link picks a download server for it
+    private async Task<string?> GetPublicAddressAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var text = (await httpClients.CreateClient(AddressClient).GetStringAsync("https://api.ipify.org", cancellationToken)).Trim();
+
+            // TryParse alone also takes short forms such as "1"
+            return IPAddress.TryParse(text, out var address) && address.AddressFamily is AddressFamily.InterNetwork && address.ToString() == text ? text : null;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning("The public IPv4 address could not be looked up, the link is created without it");
+
+            return null;
+        }
     }
 }
