@@ -22,12 +22,16 @@ public sealed class DebridLinkService(DebridLinkClient client, IHttpClientFactor
 
         var links = await client.Downloader.AddAsync(url, ip: ip, cancellationToken: cancellationToken);
 
-        if (links.Count > 1) throw new InvalidOperationException("This link is a folder with several files. Paste the links of the single files instead.");
-        if (links.Count == 0) throw new InvalidOperationException("Debrid-Link answered without a file.");
+        switch (links.Count)
+        {
+            case > 1:
+                throw new InvalidOperationException("This link is a folder with several files. Paste the links of the single files instead.");
+            case 0:
+                throw new InvalidOperationException("Debrid-Link answered without a file.");
+        }
 
         var link = links[0];
 
-        // An IOException is tried again
         if (link.Expired) throw new IOException("Debrid-Link marked the link as expired right away.");
         if (link.IsProcessing) throw new IOException("Debrid-Link is still preparing the file.");
         if (string.IsNullOrWhiteSpace(link.DownloadUrl)) throw new InvalidOperationException("Debrid-Link answered without a download URL.");
@@ -93,14 +97,12 @@ public sealed class DebridLinkService(DebridLinkClient client, IHttpClientFactor
         if (wait > 0) await Task.Delay(TimeSpan.FromMilliseconds(wait), cancellationToken);
     }
 
-    // The public IPv4 of this server goes with a new link, so that Debrid-Link picks a download server for it
     private async Task<string?> GetPublicAddressAsync(CancellationToken cancellationToken)
     {
         try
         {
             var text = (await httpClients.CreateClient(AddressClient).GetStringAsync("https://api.ipify.org", cancellationToken)).Trim();
 
-            // TryParse alone also takes short forms such as "1"
             return IPAddress.TryParse(text, out var address) && address.AddressFamily is AddressFamily.InterNetwork && address.ToString() == text ? text : null;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
