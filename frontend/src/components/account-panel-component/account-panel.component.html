@@ -27,11 +27,11 @@
     </span>
   </div>
 
-  <div class="account-body" id="account-body" [class.account-body-open]="open()">
-    @if (error()) {
-      <p class="account-error" role="alert">{{ error() }}</p>
-    }
+  @if (error()) {
+    <p class="account-error" role="alert">{{ error() }}</p>
+  }
 
+  <div class="account-body" id="account-body" [class.account-body-open]="open()">
     @if (account()) {
       <app-progress-bar label="Daily limit" [fraction]="usage()" [decimals]="2" [detail]="reset()"/>
 

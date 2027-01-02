@@ -43,7 +43,7 @@
 }
 
 .account-error {
-  margin: 0;
+  margin: 0.75rem 0 0;
   padding: 0.5rem 0.75rem;
   border-radius: var(--app-radius-sm);
   background: var(--app-danger-container);
@@ -96,6 +96,22 @@
 
 .account-remove {
   color: var(--app-danger);
+}
+
+@media (pointer: coarse) {
+  .account-head-actions button {
+    --mat-icon-button-state-layer-size: 2.75rem;
+
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.625rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .account {
+    padding: 1rem;
+  }
 }
 
 // Beside the downloads there is room for all of it. Everywhere else it is folded, so the downloads stay in sight.
