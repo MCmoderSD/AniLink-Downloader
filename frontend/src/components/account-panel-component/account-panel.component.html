@@ -1,0 +1,83 @@
+<section class="account app-panel" aria-labelledby="account-title" appScrollBar>
+  <div class="account-head">
+    <div class="account-heading">
+      <h2 class="account-title" id="account-title">Debrid-Link</h2>
+
+      @if (account()) {
+        <span class="app-chip" [attr.data-tone]="tone()">{{ plan() }}</span>
+      }
+    </div>
+
+    <span class="account-head-actions">
+      <button mat-icon-button type="button" aria-label="Refresh the account and its limits" [disabled]="loading()" (click)="refresh()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+      </button>
+
+      <button
+        mat-icon-button
+        type="button"
+        class="account-toggle"
+        aria-controls="account-body"
+        [attr.aria-expanded]="open()"
+        [attr.aria-label]="open() ? 'Hide the account and its limits' : 'Show the account and its limits'"
+        (click)="toggle()"
+      >
+        <mat-icon aria-hidden="true">{{ open() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+    </span>
+  </div>
+
+  <div class="account-body" id="account-body" [class.account-body-open]="open()">
+    @if (error()) {
+      <p class="account-error" role="alert">{{ error() }}</p>
+    }
+
+    @if (account()) {
+      <app-progress-bar label="Daily limit" [fraction]="usage()" [decimals]="2" [detail]="reset()"/>
+
+      @if (hosters().length > 0) {
+        <ul class="account-hosters">
+          @for (hoster of hosters(); track $index) {
+            <li>
+              <h3 class="account-hoster">{{ hoster.name }}</h3>
+              <app-progress-bar label="Data" [compact]="true" [fraction]="hoster.data.fraction" [detail]="hoster.data.detail"/>
+              <app-progress-bar label="Links" [compact]="true" [fraction]="hoster.links.fraction" [detail]="hoster.links.detail"/>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="app-hint">Nothing used today.</p>
+      }
+
+      <button
+        mat-button
+        type="button"
+        class="account-details-toggle"
+        [attr.aria-expanded]="detailsOpen()"
+        [attr.aria-controls]="detailsOpen() ? 'account-details' : null"
+        (click)="toggleDetails()"
+      >
+        Account details
+        <mat-icon iconPositionEnd aria-hidden="true">{{ detailsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+
+      @if (detailsOpen()) {
+        <dl class="account-details" id="account-details">
+          @for (detail of details(); track detail.label) {
+            <div class="account-detail">
+              <dt>{{ detail.label }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <button mat-button type="button" class="account-remove" [disabled]="removing()" (click)="removeLinks()">
+        <mat-icon aria-hidden="true">delete_outline</mat-icon>
+        Remove all links
+      </button>
+    } @else if (loading()) {
+      <p class="app-hint" role="status">Loading the account…</p>
+    }
+  </div>
+</section>

@@ -16,6 +16,13 @@ public static class DebridLinkServiceCollectionExtensions
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5)
             });
 
+        services.AddHttpClient(PublicAddress.Client, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(5);
+            client.MaxResponseContentBufferSize = 64;
+        });
+
+        services.AddSingleton<PublicAddress>();
         services.AddSingleton<LinkPace>();
         services.AddSingleton<DebridLinkService>();
 
