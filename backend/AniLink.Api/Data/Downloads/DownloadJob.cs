@@ -96,7 +96,7 @@ public sealed class DownloadJob(Guid id, string name, DateTimeOffset createdAt, 
         return parts.Any(part => part.BytesTotal <= 0);
     }
 
-    public MediaItem AddItem(int number, IEnumerable<ArchiveLink> links, bool unpack = true)
+    public MediaItem AddItem(int number, IEnumerable<ArchiveLink> links, bool unpack)
     {
         var movie = release.Kind is ReleaseKind.Movie;
 

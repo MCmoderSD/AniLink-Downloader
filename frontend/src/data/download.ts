@@ -35,7 +35,6 @@ export interface Part {
   bytesTotal: number;
   attempts: number;
   error: string | null;
-  host: string | null;
 }
 
 export interface Item {
