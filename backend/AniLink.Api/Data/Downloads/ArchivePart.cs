@@ -1,4 +1,5 @@
 using AniLink.Api.Helpers;
+using DebridLinkSharp.Models.Downloader;
 
 namespace AniLink.Api.Data.Downloads;
 
@@ -18,7 +19,7 @@ public sealed class ArchivePart(MediaItem item, int index, ArchiveLink link)
         private set;
     } = PartState.Pending;
 
-    public DebridLinkFile? Debrid
+    public DownloaderLink? Debrid
     {
         get { lock (Gate) return field; }
         private set;
@@ -83,7 +84,7 @@ public sealed class ArchivePart(MediaItem item, int index, ArchiveLink link)
         }
     }
 
-    public void Resolved(DebridLinkFile file)
+    public void Resolved(DownloaderLink file)
     {
         lock (Gate)
         {
