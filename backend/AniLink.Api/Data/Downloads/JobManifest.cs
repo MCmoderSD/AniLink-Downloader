@@ -43,7 +43,7 @@ public sealed record ItemManifest(
     string? Error,
     IReadOnlyList<string> Files,
     IReadOnlyList<PartManifest> Parts,
-    bool Unpack
+    bool Unpack = true
 ) {
     public static ItemManifest From(MediaItem item)
     {
