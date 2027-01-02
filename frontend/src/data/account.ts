@@ -81,11 +81,12 @@ export function hosterName(name: string | null): string {
 }
 
 export function formatDuration(seconds: number): string {
-  const days: number = Math.floor(seconds / DAY);
+  const left: number = Math.max(0, seconds);
+  const days: number = Math.floor(left / DAY);
   if (days > 0) return `${days} ${days === 1 ? 'day' : 'days'}`;
 
-  const hours: number = Math.floor(seconds / 3600);
-  const minutes: number = Math.floor((seconds % 3600) / 60);
+  const hours: number = Math.floor(left / 3600);
+  const minutes: number = Math.floor((left % 3600) / 60);
 
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }

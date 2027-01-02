@@ -121,7 +121,7 @@
   }
 }
 
-@media (max-width: 102.99rem) {
+@media (width < 103rem) {
   .account-body:not(.account-body-open) {
     display: none;
   }

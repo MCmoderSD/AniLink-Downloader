@@ -36,7 +36,8 @@ function share(usage: Usage, format: (amount: number) => string): Share {
   selector: 'app-account-panel',
   templateUrl: './account-panel.component.html',
   styleUrls: ['./account-panel.component.scss'],
-  imports: [MatButtonModule, MatIconModule, ProgressBarComponent, ScrollBarDirective]
+  imports: [MatButtonModule, MatIconModule, ProgressBarComponent, ScrollBarDirective],
+  host: { '(document:visibilitychange)': 'catchUp()' }
 })
 export class AccountPanelComponent {
 
@@ -90,8 +91,13 @@ export class AccountPanelComponent {
   constructor() {
     void this.service.load();
 
-    const timer: ReturnType<typeof setInterval> = setInterval((): void => this.refresh(), REFRESH_MS);
+    const timer: ReturnType<typeof setInterval> = setInterval((): void => this.catchUp(), REFRESH_MS);
     inject(DestroyRef).onDestroy((): void => clearInterval(timer));
+  }
+
+  // A hidden tab asks nothing, so that its requests do not stand in the way of new links
+  protected catchUp(): void {
+    if (!document.hidden) void this.service.load();
   }
 
   protected refresh(): void {
@@ -124,6 +130,7 @@ export class AccountPanelComponent {
       await this.service.load(true);
     } catch (error: unknown) {
       this.notifications.failure(errorMessage(error, 'The links could not be removed.'));
+      this.notifications.warning('Some links may already be removed.');
     } finally {
       this.working.set(false);
     }
