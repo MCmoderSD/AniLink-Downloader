@@ -1,3 +1,5 @@
+using DebridLinkSharp.Models.Downloader;
+
 namespace AniLink.Api.Data.Downloads;
 
 public sealed record JobManifest(
@@ -58,7 +60,7 @@ public sealed record PartManifest(
     long BytesTotal,
     int Attempts,
     string? Error,
-    DebridLinkFile? Debrid
+    DownloaderLink? Debrid
 ) {
     public static PartManifest From(ArchivePart part)
     {

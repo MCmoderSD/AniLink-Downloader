@@ -1,4 +1,4 @@
-using System.Net.Http.Headers;
+using DebridLinkSharp;
 
 namespace AniLink.Api.DebridLink;
 
@@ -7,23 +7,23 @@ public static class DebridLinkServiceCollectionExtensions
     public static IServiceCollection AddAniLinkDebridLink(this IServiceCollection services, DebridLinkOptions options)
     {
         services.AddSingleton(options);
+        services.AddSingleton(new DebridLinkClient(options.ApiKey));
 
-        services.AddHttpClient(DebridLinkClient.ApiClient, client =>
-        {
-            client.BaseAddress = new Uri(options.BaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(30);
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", options.ApiKey);
-        });
-
-        services.AddHttpClient(DebridLinkClient.FileClient, client => client.Timeout = Timeout.InfiniteTimeSpan)
+        services.AddHttpClient(DebridLinkService.FileClient, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
             {
                 ConnectTimeout = TimeSpan.FromSeconds(30),
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5)
             });
 
+        services.AddHttpClient(DebridLinkService.AddressClient, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(1);
+            client.MaxResponseContentBufferSize = 64;
+        });
+
         services.AddSingleton<LinkPace>();
-        services.AddSingleton<DebridLinkClient>();
+        services.AddSingleton<DebridLinkService>();
 
         return services;
     }

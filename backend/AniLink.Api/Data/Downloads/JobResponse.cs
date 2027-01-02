@@ -28,8 +28,7 @@ public sealed record PartResponse(
     long BytesDone,
     long BytesTotal,
     int Attempts,
-    string? Error,
-    string? Host
+    string? Error
 ) {
     public static PartResponse From(ArchivePart part)
     {
@@ -40,8 +39,7 @@ public sealed record PartResponse(
             part.BytesDone,
             part.BytesTotal,
             part.Attempts,
-            part.Error,
-            part.Debrid?.Host);
+            part.Error);
     }
 }
 
