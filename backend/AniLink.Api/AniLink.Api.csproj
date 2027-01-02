@@ -11,7 +11,7 @@
         <Features>$(Features);runtime-async=on</Features>
 
         <!-- Identity -->
-        <Version>3.3.7</Version>
+        <Version>3.3.8</Version>
         <Authors>MCmoderSD</Authors>
         <Product>AniLink-Downloader</Product>
 
@@ -19,7 +19,7 @@
         <Description>Self-hosted Docker web app that downloads and unpacks single or multipart (password-protected) RAR archives with Debrid-Link and 7-Zip.</Description>
 
         <!-- License -->
-        <Copyright>Copyright (c) 2026, Seraphin Berger</Copyright>
+        <Copyright>Copyright (c) 2027, Seraphin Berger</Copyright>
 
         <!-- Repository -->
         <RepositoryType>git</RepositoryType>

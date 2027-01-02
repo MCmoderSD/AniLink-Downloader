@@ -30,7 +30,7 @@ its key part to the JDownloader key service, and for new links the server's publ
 | `latest` | The newest release.                                                            |
 | `3`      | The newest 3.x release: updates that stay within version 3.                    |
 | `3.3`    | The newest 3.3.x release: bug fixes only.                                      |
-| `3.3.7`  | Exactly this release. It never changes.                                        |
+| `3.3.8`  | Exactly this release. It never changes.                                        |
 | `edge`   | The newest state of the `master` branch. It is not a release and may be rough. |
 
 ## Quick start
